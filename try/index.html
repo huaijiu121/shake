@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vibe 玄学生成器 - 塔罗 + 求签 + 午餐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-color: #6B4EAA;
+            --secondary-color: #9C27B0;
+            --accent-color: #FFD700;
+            --bg-gradient-1: #FFF9F0;
+            --bg-gradient-2: #F3E5F5;
+            --card-bg: #ffffff;
+            --text-primary: #2d2d2d;
+            --text-secondary: #666;
+            --shadow: 0 4px 20px rgba(107, 78, 170, 0.15);
+            --glow: 0 0 20px rgba(107, 78, 170, 0.4);
+        }
+
+        html, body {
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 16px;
+            padding-bottom: 100px;
+            min-height: 100vh;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 4px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: var(--glow);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            transition: transform 0.5s ease;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .card-content {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 16px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .card-tip {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 12px;
+        }
+
+        .action-btn {
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            cursor: pointer;
+            box-shadow: var(--glow);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            min-width: 180px;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .god-comment {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: #5d4037;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .music-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            box-shadow: var(--shadow);
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .music-btn.playing {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 16px 28px;
+            border-radius: 16px;
+            font-size: 1rem;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            text-align: center;
+            max-width: 80%;
+        }
+
+        .toast.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .wechat-tip {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #FFF9C4;
+            border: 2px solid #F9A825;
+            color: #5D4037;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            z-index: 99;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            animation: wechatTipFade 5s forwards;
+        }
+
+        @keyframes wechatTipFade {
+            0% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+            10% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        body.wechat {
+            overflow: hidden;
+            height: 100vh;
+            position: fixed;
+            width: 100%;
+        }
+
+        .collection-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--accent-color), #FFB300);
+            color: #5d4037;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            cursor: pointer;
+            z-index: 90;
+            transition: all 0.3s ease;
+        }
+
+        .collection-btn:active {
+            transform: scale(0.9);
+        }
+
+        .collection-btn.has-new::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background: #f44336;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .collection-drawer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 24px 24px 0 0;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+            z-index: 95;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            max-height: 60vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .collection-drawer.open {
+            transform: translateY(0);
+        }
+
+        .drawer-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .drawer-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .drawer-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .drawer-tabs {
+            display: flex;
+            padding: 8px 16px;
+            gap: 8px;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .drawer-tab {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .drawer-tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .drawer-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .collection-item {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #eee;
+            background: #f9f9f9;
+            color: #999;
+        }
+
+        .collection-item.unlocked {
+            border-color: var(--accent-color);
+            background: linear-gradient(135deg, #fffde7, #fff8e1);
+            color: var(--text-primary);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .collection-item.unlocked.new {
+            animation: glowPulse 1s ease;
+        }
+
+        @keyframes glowPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); box-shadow: 0 0 25px rgba(255, 215, 0, 0.8); }
+            100% { transform: scale(1); }
+        }
+
+        .collection-item .icon {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+        }
+
+        .collection-item .name {
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 94;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .clear-data-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 8px 16px;
+            font-size: 0.75rem;
+            border: none;
+            background: rgba(0,0,0,0.1);
+            border-radius: 20px;
+            color: #999;
+            cursor: pointer;
+            z-index: 50;
+        }
+
+        .shaking {
+            animation: btnShake 0.5s ease;
+        }
+
+        @keyframes btnShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .tarot-card-container {
+            perspective: 1000px;
+            width: 200px;
+            height: 280px;
+            cursor: pointer;
+        }
+
+        .tarot-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .tarot-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .tarot-card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+
+        .tarot-card-back {
+            background: linear-gradient(135deg, #2d2d2d, #4a4a4a);
+            border: 3px solid #FFD700;
+        }
+
+        .tarot-card-back::before {
+            content: '🔮';
+            font-size: 4rem;
+            opacity: 0.3;
+        }
+
+        .tarot-card-back::after {
+            content: '?';
+            position: absolute;
+            font-size: 3rem;
+            color: #FFD700;
+            opacity: 0.5;
+        }
+
+        .tarot-card-front {
+            background: linear-gradient(135deg, #fff, #f5f5f5);
+            border: 3px solid var(--primary-color);
+            transform: rotateY(180deg);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .tarot-card-front .tarot-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .tarot-card-front .tarot-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .tarot-card-front .tarot-answer {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .shake-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .shake-btn {
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .shake-btn:active {
+            transform: scale(0.95);
+        }
+
+        .shake-btn.shaking {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg) translateX(0); }
+            20% { transform: rotate(-10deg) translateX(-10px); }
+            40% { transform: rotate(10deg) translateX(10px); }
+            60% { transform: rotate(-8deg) translateX(-8px); }
+            80% { transform: rotate(5deg) translateX(5px); }
+        }
+
+        .shake-qian-tong {
+            font-size: 5rem;
+            position: relative;
+        }
+
+        .qian-drop {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            opacity: 0;
+            animation: qianDrop 0.5s ease forwards;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes qianDrop {
+            0% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .fortune-result {
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .fortune-result .fortune-type {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .fortune-result .fortune-type.daji { background: #FFD700; color: #5d4037; }
+        .fortune-result .fortune-type.zhongji { background: #FF9800; color: white; }
+        .fortune-result .fortune-type.xiaoji { background: #4CAF50; color: white; }
+        .fortune-result .fortune-type.weiji { background: #9E9E9E; color: white; }
+        .fortune-result .fortune-type.xiong { background: #f44336; color: white; }
+        .fortune-result .fortune-type.daxiong { background: #b71c1c; color: white; }
+
+        .fortune-result .fortune-text {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .fortune-result .fortune-explain {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 12px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 16px;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 400px) {
+            .tabs { gap: 4px; }
+            .tab-btn { padding: 10px 6px; font-size: 0.75rem; }
+            .card { padding: 20px; min-height: 300px; }
+            .tarot-card-container { width: 160px; height: 224px; }
+        }
+    </style>
+</head>
+<body>
+    <button class="music-btn" id="musicBtn">🎵</button>
+
+    <div class="wechat-tip hidden" id="wechatTip">💡 点击右上角「···」分享给饭搭子</div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tarot">🃏 塔罗牌</button>
+            <button class="tab-btn" data-tab="lunch">🍜 午餐</button>
+            <button class="tab-btn" data-tab="fortune">🎋 求签</button>
+        </div>
+
+        <div class="card" id="resultCard">
+            <div class="card-icon" id="cardIcon">🔮</div>
+            <div class="card-title" id="cardTitle">塔罗牌</div>
+            <div class="card-content" id="cardContent">点击下方按钮，抽取你的塔罗牌</div>
+            <div class="card-tip" id="cardTip">塔罗牌会告诉你今天的命运</div>
+            <button class="action-btn" id="actionBtn">🔮 抽牌</button>
+        </div>
+
+        <div class="god-comment hidden" id="godComment"></div>
+        <button class="share-btn hidden" id="shareBtn">📤 分享给饭搭子</button>
+    </div>
+
+    <button class="collection-btn" id="collectionBtn">📖</button>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="collection-drawer" id="collectionDrawer">
+        <div class="drawer-header">
+            <span class="drawer-title">📖 我的图鉴</span>
+            <button class="drawer-close" id="drawerClose">✕</button>
+        </div>
+        <div class="drawer-tabs">
+            <button class="drawer-tab active" data-drawer-tab="tarot">🃏 塔罗牌</button>
+            <button class="drawer-tab" data-drawer-tab="fortune">🎋 签</button>
+            <button class="drawer-tab" data-drawer-tab="lunch">🍜 午餐</button>
+        </div>
+        <div class="drawer-content">
+            <div class="collection-grid" id="collectionGrid"></div>
+        </div>
+    </div>
+
+    <button class="clear-data-btn" id="clearDataBtn">清除图鉴数据</button>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">✨ 天机测算中...</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            const isWechat = /MicroMessenger/i.test(navigator.userAgent);
+            
+            const tarotDeck = [
+                { id: 'fool', name: '愚者', icon: '🃏', answer: '你今天的选择很 vibe，别管逻辑，跟着感觉走！', desc: '代表新的开始、自由、冒险' },
+                { id: 'magician', name: '魔术师', icon: '🎩', answer: '资源就在你身边，是时候展现真正的技术了！', desc: '代表创造力、技能、意志力' },
+                { id: 'high_priestess', name: '女祭司', icon: '🌙', answer: '今天适合安静思考，答案在你心里。', desc: '代表直觉、智慧、神秘' },
+                { id: 'empress', name: '皇后', icon: '👑', answer: '今天有好事发生，可能是好吃的！', desc: '代表丰盛、创造、母性' },
+                { id: 'emperor', name: '皇帝', icon: '⚔️', answer: '今天该你当家作主了，安排！', desc: '代表权威、稳定、控制' },
+                { id: 'hierophant', name: '教皇', icon: '📿', answer: '可以学习新知识，或者教别人做事。', desc: '代表传统、教育、信仰' },
+                { id: 'lovers', name: '恋人', icon: '💕', answer: '今天适合表白或者和饭搭子吃饭！', desc: '代表爱情、和谐、选择' },
+                { id: 'chariot', name: '战车', icon: '🏎️', answer: '冲就完事了！你所向披靡！', desc: '代表胜利、意志、决心' },
+                { id: 'strength', name: '力量', icon: '🦁', answer: '稳住别浪，用智慧搞定一切！', desc: '代表勇气、耐心、内在力量' },
+                { id: 'hermit', name: '隐士', icon: '🕯️', answer: '今天适合独处，或者偷偷摸鱼。', desc: '代表内省、孤独、智慧' },
+                { id: 'wheel', name: '命运之轮', icon: '🎡', answer: '好运轮到你了！今天是你的幸运日！', desc: '代表命运、转变、机遇' },
+                { id: 'star', name: '星星', icon: '⭐', answer: '希望之光在你头顶闪烁，今晚吃顿好的！', desc: '代表希望、灵感、恢复' }
+            ];
+
+            const fortuneOptions = [
+                { type: '大吉', typeClass: 'daji', text: '今天你负责摸鱼，老板负责画饼', explain: '宇宙都在帮你做决定，这波稳了！' },
+                { type: '中吉', typeClass: 'zhongji', text: '外卖准时到达，奶茶不加糖也不腻', explain: '小确幸拉满的一天！' },
+                { type: '小吉', typeClass: 'xiaoji', text: '同事请你喝奶茶，垃圾分类全对', explain: '平平淡淡才是真！' },
+                { type: '末吉', typeClass: 'weiji', text: '摸鱼被发现但老板没说话', explain: '虚惊一场，继续摸！' },
+                { type: '凶', typeClass: 'xiong', text: '周一提前来，周五提前走，刚好抵消', explain: '出来混迟早要还的！' },
+                { type: '大凶', typeClass: 'daxiong', text: '中午吃泡面没调料，晚上加班点外卖', explain: '建议直接躺平，或者重启人生' },
+                { type: 'Vibe 吉', typeClass: 'daji', text: '这个选题很 vibe，直接执行就对了', explain: '大数据说你有戏！' },
+                { type: '摸鱼凶', typeClass: 'xiong', text: '今天份的鱼已经摸完了，明天请早', explain: '且摸且珍惜！' }
+            ];
+
+            const lunchOptions = [
+                { id: 'malatang', food: '🍜 麻辣烫', tip: '🤢 胃说：你确定？' },
+                { id: 'luosifen', food: '🍜 螺蛳粉', tip: '😏 吃完记得 VibeCoding 还债' },
+                { id: 'hamburger', food: '🍔 汉堡炸鸡', tip: '💪 快乐肥宅，从我做起' },
+                { id: 'salad', food: '🥗 轻食沙拉', tip: '🥬 吃草星人永不为奴' },
+                { id: 'jiaozi', food: '🥟 饺子馄饨', tip: '🧏 碳水加碳水的快乐' },
+                { id: 'curry', food: '🍛 咖喱饭', tip: '🍛 浓郁到上头' },
+                { id: 'lamian', food: '🍜 兰州拉面', tip: '🍜 毛细才是灵魂' },
+                { id: 'sushi', food: '🍣 日料刺身', tip: '💰 钱包在哭泣' },
+                { id: 'pizza', food: '🍕 披萨意面', tip: '🍝 碳水炸弹来咯' },
+                { id: 'gaojifan', food: '🥘 盖浇饭', tip: '🍚 米饭浇头永远的神' },
+                { id: 'daoxiaomian', food: '🍜 刀削面', tip: '🪓 削出来的快乐' },
+                { id: 'jianbing', food: '🥙 煎饼果子', tip: '🌯 行走的神级街头美食' },
+                { id: 'paomian', food: '昨天剩的泡面', tip: '🤮 过期食品有奇效' },
+                { id: 'bing', food: '老板画的大饼', tip: '🤤 精神食粮管饱' },
+                { id: 'xibufeng', food: '西北风套餐', tip: '🌬️ 纯天然无添加' },
+                { id: 'lingshi', food: '吃同事的零食', tip: '😈 职场生存法则' },
+                { id: 'jike', food: '再饿一会儿就瘦了', tip: '💪 饿着就瘦了（不是）' },
+                { id: 'thursday', food: '疯狂星期四但要等四天', tip: '🐔 V我50的诱惑' },
+                { id: 'baishuishui', food: '白开水配沉默', tip: '🧘 简约到极致' },
+                { id: 'kongqi', food: '空气（已吃饱）', tip: '💨 意念进食法' }
+            ];
+
+            const godComments = [
+                '这个答案已被 996 个人点赞', '建议截图发朋友圈，会火', 'Vibe 到了，直接执行',
+                '宇宙都在帮你做决定', '这波啊，这波是命运的选择', '转发这个结果，明天有好运',
+                '你的饭搭子也需要这个', '大数据说：就吃这个'
+            ];
+
+            let currentTab = 'tarot';
+            let isAnimating = false;
+            let isCardFlipped = false;
+            let currentLunchItem = null;
+            let bgMusic = null;
+            let musicPlaying = false;
+            let audioUnlocked = false;
+
+            let collection = {
+                tarot: [],
+                fortune: [],
+                lunch: []
+            };
+
+            const cardIcon = document.getElementById('cardIcon');
+            const cardTitle = document.getElementById('cardTitle');
+            const cardContent = document.getElementById('cardContent');
+            const cardTip = document.getElementById('cardTip');
+            const actionBtn = document.getElementById('actionBtn');
+            const resultCard = document.getElementById('resultCard');
+            const godComment = document.getElementById('godComment');
+            const shareBtn = document.getElementById('shareBtn');
+            const musicBtn = document.getElementById('musicBtn');
+            const toast = document.getElementById('toast');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const collectionBtn = document.getElementById('collectionBtn');
+            const collectionDrawer = document.getElementById('collectionDrawer');
+            const overlay = document.getElementById('overlay');
+            const drawerClose = document.getElementById('drawerClose');
+            const collectionGrid = document.getElementById('collectionGrid');
+            const clearDataBtn = document.getElementById('clearDataBtn');
+            const wechatTip = document.getElementById('wechatTip');
+            const loadingText = document.getElementById('loadingText');
+
+            function loadCollection() {
+                try {
+                    const saved = localStorage.getItem('vibeCollection');
+                    if (saved) {
+                        collection = JSON.parse(saved);
+                    }
+                } catch (e) {
+                    console.log('Load collection error:', e);
+                }
+            }
+
+            function saveCollection() {
+                try {
+                    localStorage.setItem('vibeCollection', JSON.stringify(collection));
+                } catch (e) {
+                    console.log('Save collection error:', e);
+                }
+            }
+
+            function checkAndUnlock(type, id) {
+                if (!collection[type].includes(id)) {
+                    collection[type].push(id);
+                    saveCollection();
+                    
+                    let name = '';
+                    if (type === 'tarot') {
+                        const card = tarotDeck.find(c => c.id === id);
+                        name = card ? card.name : id;
+                    } else if (type === 'fortune') {
+                        const fortune = fortuneOptions.find(f => f.type === id);
+                        name = fortune ? fortune.type : id;
+                    } else if (type === 'lunch') {
+                        const lunch = lunchOptions.find(l => l.id === id);
+                        name = lunch ? lunch.food : id;
+                    }
+                    
+                    showToast(`✨ 图鉴新增：${name}`);
+                    collectionBtn.classList.add('has-new');
+                    return true;
+                }
+                return false;
+            }
+
+            function renderCollection(tab) {
+                collectionGrid.innerHTML = '';
+                
+                let items = [];
+                let ids = [];
+                
+                if (tab === 'tarot') {
+                    items = tarotDeck;
+                    ids = collection.tarot;
+                } else if (tab === 'fortune') {
+                    items = fortuneOptions;
+                    ids = collection.fortune;
+                } else if (tab === 'lunch') {
+                    items = lunchOptions;
+                    ids = collection.lunch;
+                }
+
+                items.forEach(item => {
+                    const isUnlocked = ids.includes(item.id);
+                    const div = document.createElement('div');
+                    div.className = `collection-item ${isUnlocked ? 'unlocked' : ''}`;
+                    
+                    if (tab === 'tarot') {
+                        div.innerHTML = `
+                            <span class="icon">${isUnlocked ? item.icon : '🃏'}</span>
+                            <span class="name">${isUnlocked ? item.name : '???'}</span>
+                        `;
+                    } else if (tab === 'fortune') {
+                        div.innerHTML = `
+                            <span class="icon">${isUnlocked ? '🎋' : '🎋'}</span>
+                            <span class="name">${isUnlocked ? item.type : '???'}</span>
+                        `;
+                        if (isUnlocked) {
+                            div.style.background = `linear-gradient(135deg, #fff8e1, #fff3e0)`;
+                            const opt = fortuneOptions.find(f => f.type === item.id);
+                            if (opt) {
+                                div.style.borderColor = opt.typeClass === 'daji' ? '#FFD700' : 
+                                    opt.typeClass === 'zhongji' ? '#FF9800' : 
+                                    opt.typeClass === 'xiaoji' ? '#4CAF50' : 
+                                    opt.typeClass === 'weiji' ? '#9E9E9E' : '#f44336';
+                            }
+                        }
+                    } else if (tab === 'lunch') {
+                        div.innerHTML = `
+                            <span class="icon">${isUnlocked ? item.food.split(' ')[0] : '🍜'}</span>
+                            <span class="name">${isUnlocked ? item.food.split(' ')[1] || item.food : '???'}</span>
+                        `;
+                    }
+                    
+                    if (isUnlocked) {
+                        div.onclick = () => showCollectionDetail(tab, item);
+                    }
+                    
+                    collectionGrid.appendChild(div);
+                });
+            }
+
+            function showCollectionDetail(type, item) {
+                let detail = '';
+                if (type === 'tarot') {
+                    detail = `${item.icon} ${item.name}\n\n${item.desc}\n\n解读：${item.answer}`;
+                } else if (type === 'fortune') {
+                    detail = `${item.type}\n\n签文：${item.text}\n\n${item.explain}`;
+                } else if (type === 'lunch') {
+                    detail = `${item.food}\n\n${item.tip}`;
+                }
+                showToast(detail.replace(/\n/g, '\n\n'));
+            }
+
+            function showToast(message, duration = 2500) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, duration);
+            }
+
+            function showLoading(text = '✨ 天机测算中...') {
+                loadingText.textContent = text;
+                loadingOverlay.classList.add('show');
+            }
+
+            function hideLoading() {
+                loadingOverlay.classList.remove('show');
+            }
+
+            function getRandomItem(arr) {
+                return arr[Math.floor(Math.random() * arr.length)];
+            }
+
+            loadCollection();
+            renderCollection('tarot');
+
+            if (isWechat) {
+                document.body.classList.add('wechat');
+                wechatTip.classList.remove('hidden');
+                setTimeout(() => {
+                    wechatTip.classList.add('hidden');
+                }, 5000);
+            }
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (isAnimating) return;
+                    
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    currentTab = this.dataset.tab;
+                    resetCard();
+                });
+            });
+
+            document.querySelectorAll('.drawer-tab').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.drawer-tab').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    renderCollection(this.dataset.drawerTab);
+                });
+            });
+
+            actionBtn.addEventListener('click', function() {
+                if (currentTab === 'tarot') {
+                    handleTarot();
+                } else if (currentTab === 'lunch') {
+                    handleLunch();
+                } else if (currentTab === 'fortune') {
+                    handleFortune();
+                }
+            });
+
+            function handleTarot() {
+                if (isCardFlipped) {
+                    isCardFlipped = false;
+                    resetCard();
+                    return;
+                }
+
+                if (isAnimating) return;
+                isAnimating = true;
+
+                resultCard.classList.remove('show-answer');
+                void resultCard.offsetWidth;
+
+                const tarot = getRandomItem(tarotDeck);
+                currentLunchItem = tarot;
+
+                const cardHTML = `
+                    <div class="tarot-card-container" id="tarotCardContainer">
+                        <div class="tarot-card" id="tarotCard">
+                            <div class="tarot-card-face tarot-card-back"></div>
+                            <div class="tarot-card-face tarot-card-front">
+                                <div class="tarot-icon">${tarot.icon}</div>
+                                <div class="tarot-name">${tarot.name}</div>
+                                <div class="tarot-answer">${tarot.answer}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                cardIcon.innerHTML = '';
+                cardIcon.style.display = 'none';
+                cardTitle.textContent = '';
+                cardContent.innerHTML = cardHTML;
+                cardTip.textContent = '点击卡片可翻面查看';
+
+                const tarotCard = document.getElementById('tarotCard');
+                const container = document.getElementById('tarotCardContainer');
+
+                container.addEventListener('click', function() {
+                    if (!isAnimating) return;
+                    tarotCard.classList.add('flipped');
+                    isCardFlipped = true;
+                    
+                    checkAndUnlock('tarot', tarot.id);
+                    
+                    godComment.textContent = getRandomItem(godComments);
+                    godComment.classList.remove('hidden');
+                    shareBtn.classList.remove('hidden');
+                    
+                    actionBtn.textContent = '🔄 重新抽牌';
+                    
+                    isAnimating = false;
+                });
+
+                setTimeout(() => {
+                    tarotCard.classList.add('flipped');
+                }, 300);
+
+                setTimeout(() => {
+                    isAnimating = false;
+                }, 1100);
+            }
+
+            function handleLunch() {
+                if (isAnimating) return;
+                isAnimating = true;
+
+                showLoading('🍜 纠结中...');
+
+                setTimeout(() => {
+                    hideLoading();
+                    
+                    const lunch = getRandomItem(lunchOptions);
+                    currentLunchItem = lunch;
+
+                    cardIcon.textContent = lunch.food.split(' ')[0];
+                    cardIcon.style.display = 'block';
+                    cardTitle.textContent = '今天吃';
+                    cardContent.textContent = lunch.food.split(' ')[1] || lunch.food;
+                    cardTip.textContent = lunch.tip;
+
+                    resultCard.classList.add('show-answer');
+                    
+                    checkAndUnlock('lunch', lunch.id);
+                    
+                    godComment.textContent = getRandomItem(godComments);
+                    godComment.classList.remove('hidden');
+                    shareBtn.classList.remove('hidden');
+
+                    actionBtn.textContent = '🔄 换个选择';
+                    
+                    isAnimating = false;
+                }, 800);
+            }
+
+            function handleFortune() {
+                if (isAnimating) return;
+                isAnimating = true;
+
+                cardIcon.innerHTML = `
+                    <div class="shake-container">
+                        <div class="shake-qian-tong" id="qianTong">🏺</div>
+                    </div>
+                `;
+                cardIcon.style.display = 'block';
+                cardTitle.textContent = '求签';
+                cardContent.textContent = '点击按钮开始摇签';
+                cardTip.textContent = '心诚则灵';
+                actionBtn.textContent = '🎋 摇一摇';
+
+                const qianTong = document.getElementById('qianTong');
+                
+                if (qianTong) {
+                    qianTong.classList.add('shaking');
+                    actionBtn.classList.add('shaking');
+
+                    setTimeout(() => {
+                        qianTong.classList.remove('shaking');
+                        actionBtn.classList.remove('shaking');
+                        
+                        const fortune = getRandomItem(fortuneOptions);
+                        currentLunchItem = fortune;
+
+                        const resultHTML = `
+                            <div class="fortune-result">
+                                <div class="fortune-type ${fortune.typeClass}">${fortune.type}</div>
+                                <div class="fortune-text">${fortune.text}</div>
+                                <div class="fortune-explain">${fortune.explain}</div>
+                            </div>
+                        `;
+
+                        cardContent.innerHTML = resultHTML;
+                        cardTip.textContent = '点击按钮重新求签';
+
+                        checkAndUnlock('fortune', fortune.type);
+                        
+                        godComment.textContent = getRandomItem(godComments);
+                        godComment.classList.remove('hidden');
+                        shareBtn.classList.remove('hidden');
+
+                        actionBtn.textContent = '🎋 再摇一次';
+                        
+                        isAnimating = false;
+                    }, 600);
+                } else {
+                    isAnimating = false;
+                }
+            }
+
+            function resetCard() {
+                godComment.classList.add('hidden');
+                shareBtn.classList.add('hidden');
+                isCardFlipped = false;
+                currentLunchItem = null;
+
+                if (currentTab === 'tarot') {
+                    cardIcon.innerHTML = '🔮';
+                    cardIcon.style.display = 'block';
+                    cardTitle.textContent = '塔罗牌';
+                    cardContent.textContent = '点击下方按钮，抽取你的塔罗牌';
+                    cardTip.textContent = '塔罗牌会告诉你今天的命运';
+                    actionBtn.textContent = '🔮 抽牌';
+                } else if (currentTab === 'lunch') {
+                    cardIcon.textContent = '🍜';
+                    cardIcon.style.display = 'block';
+                    cardTitle.textContent = '午餐吃什么';
+                    cardContent.textContent = '点击按钮，让宇宙帮你决定';
+                    cardTip.textContent = '专治选择困难';
+                    actionBtn.textContent = '🍜 开始选择';
+                } else if (currentTab === 'fortune') {
+                    cardIcon.textContent = '🏺';
+                    cardIcon.style.display = 'block';
+                    cardTitle.textContent = '今日运势';
+                    cardContent.textContent = '点击按钮，求一支上上签';
+                    cardTip.textContent = '心诚则灵';
+                    actionBtn.textContent = '🎋 摇一摇';
+                }
+            }
+
+            collectionBtn.addEventListener('click', function() {
+                collectionDrawer.classList.add('open');
+                overlay.classList.add('show');
+                collectionBtn.classList.remove('has-new');
+                renderCollection('tarot');
+            });
+
+            drawerClose.addEventListener('click', closeDrawer);
+            overlay.addEventListener('click', closeDrawer);
+
+            function closeDrawer() {
+                collectionDrawer.classList.remove('open');
+                overlay.classList.remove('show');
+            }
+
+            clearDataBtn.addEventListener('click', function() {
+                if (confirm('确定要清除所有图鉴数据吗？')) {
+                    collection = { tarot: [], fortune: [], lunch: [] };
+                    saveCollection();
+                    showToast('图鉴数据已清除');
+                    renderCollection('tarot');
+                }
+            });
+
+            musicBtn.addEventListener('click', function() {
+                if (!audioUnlocked) {
+                    audioUnlocked = true;
+                    bgMusic = new Audio();
+                    bgMusic.loop = true;
+                    bgMusic.volume = 0.3;
+                    bgMusic.src = 'story_background_music.wav';
+                }
+
+                if (musicPlaying) {
+                    bgMusic.pause();
+                    musicPlaying = false;
+                    musicBtn.classList.remove('playing');
+                } else {
+                    bgMusic.play().then(() => {
+                        musicPlaying = true;
+                        musicBtn.classList.add('playing');
+                    }).catch(() => {
+                        if (isWechat) {
+                            showToast('🎵 请先点击页面任意位置');
+                        }
+                    });
+                }
+            });
+
+            if (isWechat) {
+                document.addEventListener('touchstart', function initWechatAudio() {
+                    if (!audioUnlocked) {
+                        bgMusic = new Audio();
+                        bgMusic.loop = true;
+                        bgMusic.volume = 0.3;
+                        bgMusic.src = 'story_background_music.wav';
+                        bgMusic.load();
+                    }
+                    document.removeEventListener('touchstart', initWechatAudio);
+                }, { once: true });
+            }
+
+            shareBtn.addEventListener('click', function() {
+                if (isWechat) {
+                    showToast('📤 请点击右上角「···」分享本页面');
+                    return;
+                }
+
+                let result, shareText;
+                if (currentTab === 'tarot') {
+                    result = '🃏 塔罗牌说：' + (currentLunchItem ? currentLunchItem.name + ' - ' + currentLunchItem.answer : '');
+                } else if (currentTab === 'lunch') {
+                    result = '🍜 今天吃：' + (currentLunchItem ? currentLunchItem.food : '');
+                } else {
+                    result = '🎋 今日运势：' + (currentLunchItem ? currentLunchItem.type + ' - ' + currentLunchItem.text : '');
+                }
+                shareText = result + '\n\n🔗 专治选择困难';
+
+                if (navigator.share) {
+                    navigator.share({ title: 'Vibe 玄学生成器', text: shareText }).catch(() => {});
+                } else {
+                    showToast('📋 已复制到剪贴板');
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>

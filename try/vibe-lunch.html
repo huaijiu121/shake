@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔮 答案书 + 午餐随机器 | 专治选择困难</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Zcool+KuaiLe&family=Noto+Sans+SC:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Zcool KuaiLe', sans-serif;
+            background: #f5f0e6;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255,200,100,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,150,150,0.1) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(90deg, transparent 79px, rgba(0,0,0,0.03) 79px, rgba(0,0,0,0.03) 81px, transparent 81px),
+                linear-gradient(transparent 79px, rgba(0,0,0,0.03) 79px, rgba(0,0,0,0.03) 81px, transparent 81px);
+            background-size: 100% 100%, 82px 82px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #2d2d2d;
+            font-weight: 700;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.8);
+            letter-spacing: 2px;
+            line-height: 1.4;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin-top: 8px;
+            font-family: 'Zcool KuaiLe', cursive;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            flex: 1;
+            max-width: 180px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-family: 'Zcool KuaiLe', 'Noto Sans SC', sans-serif;
+            border: 3px solid #2d2d2d;
+            border-radius: 16px;
+            background: #fff;
+            color: #2d2d2d;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 4px 4px 0 #2d2d2d;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab-btn:hover::before {
+            left: 100%;
+        }
+
+        .tab-btn.active {
+            background: #2d2d2d;
+            color: #fff;
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #2d2d2d;
+        }
+
+        .tab-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: none;
+        }
+
+        .card {
+            background: #fff;
+            border: 3px solid #2d2d2d;
+            border-radius: 24px;
+            padding: 40px 25px;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,200,100,0.1), transparent, rgba(255,150,150,0.1), transparent);
+            animation: cardShine 8s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card.shining::before {
+            opacity: 1;
+        }
+
+        @keyframes cardShine {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #2d2d2d;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .card-content {
+            font-size: 1.1rem;
+            color: #555;
+            text-align: center;
+            line-height: 1.8;
+            padding: 0 10px;
+        }
+
+        .card-content.lunch {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #e67e22;
+        }
+
+        .card .tip {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .action-btn {
+            width: 100%;
+            max-width: 320px;
+            padding: 18px 30px;
+            font-size: 1.2rem;
+            font-family: 'Zcool KuaiLe', 'Noto Sans SC', sans-serif;
+            border: 3px solid #2d2d2d;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ff6b6b, #ffa502);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 6px 6px 0 #2d2d2d;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .action-btn:hover::before {
+            opacity: 1;
+        }
+
+        .action-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0 #2d2d2d;
+        }
+
+        .action-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 2px 2px 0 #2d2d2d;
+        }
+
+        .action-btn.shaking {
+            animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0) rotate(-1deg); }
+            20%, 80% { transform: translate3d(2px, 0, 0) rotate(1deg); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0) rotate(-2deg); }
+            40%, 60% { transform: translate3d(4px, 0, 0) rotate(2deg); }
+        }
+
+        .result-animate {
+            animation: resultPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes resultPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .card.show-answer {
+            animation: cardShakeFlash 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes cardShakeFlash {
+            0% { transform: translateX(0) scale(1); box-shadow: 8px 8px 0 rgba(0,0,0,0.15); }
+            10%, 90% { transform: translateX(-5px) scale(1.02); box-shadow: 12px 12px 0 rgba(0,0,0,0.2); }
+            20%, 80% { transform: translateX(5px) scale(1.02); box-shadow: 12px 12px 0 rgba(0,0,0,0.2); }
+            30%, 50%, 70% { transform: translateX(-8px) scale(1.02); box-shadow: 12px 12px 0 rgba(0,0,0,0.2); }
+            40%, 60% { transform: translateX(8px) scale(1.02); box-shadow: 12px 12px 0 rgba(0,0,0,0.2); }
+            50% { background: linear-gradient(135deg, #fff 0%, #fff8e1 50%, #fff 100%); }
+            100% { transform: translateX(0) scale(1); box-shadow: 8px 8px 0 rgba(0,0,0,0.15); }
+        }
+
+        .card.show-answer .card-icon {
+            animation: iconBounce 0.6s ease-out;
+        }
+
+        @keyframes iconBounce {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.3) rotate(-10deg); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .card.show-lunch {
+            animation: lunchPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes lunchPop {
+            0% { transform: rotate(-5deg) scale(0.8); opacity: 0; }
+            50% { transform: rotate(3deg) scale(1.05); }
+            70% { transform: rotate(-2deg) scale(0.98); }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; }
+        }
+
+        .card.show-lunch .card-icon {
+            animation: lunchIconSpin 0.6s ease-out;
+        }
+
+        @keyframes lunchIconSpin {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.2); }
+            100% { transform: rotateY(360deg) scale(1); }
+        }
+
+        .tip.discount {
+            color: #888;
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+
+        .graffiti {
+            position: fixed;
+            font-family: 'Zcool KuaiLe', cursive;
+            font-size: 1.5rem;
+            color: rgba(0,0,0,0.08);
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+        }
+
+        .graffiti-1 { top: 10%; left: 5%; transform: rotate(-15deg); }
+        .graffiti-2 { bottom: 20%; right: 5%; transform: rotate(10deg); }
+        .graffiti-3 { top: 40%; right: 10%; transform: rotate(-5deg); }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .subtitle {
+                font-size: 0.85rem;
+            }
+
+            .tabs {
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .tab-btn {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+                border-width: 2px;
+                border-radius: 12px;
+                box-shadow: 3px 3px 0 #2d2d2d;
+            }
+
+            .card {
+                padding: 30px 20px;
+                min-height: 240px;
+                border-width: 2px;
+                border-radius: 20px;
+                box-shadow: 5px 5px 0 rgba(0,0,0,0.15);
+                margin-bottom: 25px;
+            }
+
+            .card-icon {
+                font-size: 3rem;
+            }
+
+            .card-title {
+                font-size: 1.1rem;
+            }
+
+            .card-content {
+                font-size: 1rem;
+            }
+
+            .card-content.lunch {
+                font-size: 1.2rem;
+            }
+
+            .action-btn {
+                padding: 16px 25px;
+                font-size: 1.1rem;
+                border-width: 2px;
+                border-radius: 40px;
+                box-shadow: 4px 4px 0 #2d2d2d;
+            }
+
+            .retry-btn {
+                padding: 10px 18px;
+                font-size: 0.85rem;
+            }
+
+            .share-btn {
+                padding: 10px 18px;
+                font-size: 0.85rem;
+            }
+
+            .graffiti {
+                display: none;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .retry-btn {
+            width: 100%;
+            max-width: 320px;
+            padding: 12px 20px;
+            font-size: 0.9rem;
+            font-family: 'Noto Sans SC', sans-serif;
+            border: 2px solid #888;
+            border-radius: 25px;
+            background: #fff;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 12px;
+        }
+
+        .retry-btn:hover {
+            background: #f5f5f5;
+            border-color: #666;
+            color: #333;
+        }
+
+        .retry-btn:active {
+            transform: scale(0.98);
+        }
+
+        .share-btn {
+            width: 100%;
+            max-width: 320px;
+            padding: 12px 20px;
+            font-size: 0.9rem;
+            font-family: 'Noto Sans SC', sans-serif;
+            border: 2px solid #4CAF50;
+            border-radius: 25px;
+            background: #E8F5E9;
+            color: #2E7D32;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 12px;
+        }
+
+        .share-btn:hover {
+            background: #C8E6C9;
+            transform: translateY(-2px);
+        }
+
+        .share-btn:active {
+            transform: scale(0.98);
+        }
+
+        .god-comment {
+            text-align: center;
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            padding: 8px 15px;
+            background: #fff5f5;
+            border-radius: 20px;
+            animation: godCommentFade 0.5s ease-out;
+        }
+
+        @keyframes godCommentFade {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .emoji-reaction {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-top: 10px;
+            animation: emojiBounce 1s ease-in-out infinite;
+        }
+
+        @keyframes emojiBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .disclaimer {
+            text-align: center;
+            color: #999;
+            font-size: 0.75rem;
+            margin-top: 30px;
+            padding: 10px;
+        }
+
+        .vibe-emoji {
+            display: inline-block;
+            animation: vibePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes vibePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) scale(1);
+        }
+
+        .question-input {
+            width: 100%;
+            max-width: 280px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            font-family: 'Noto Sans SC', sans-serif;
+            border: 2px solid #2d2d2d;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            outline: none;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .question-input:focus {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255,107,107,0.2);
+        }
+
+        .question-input::placeholder {
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="graffiti graffiti-1">今天吃啥？</div>
+    <div class="graffiti graffiti-2">命运的安排</div>
+    <div class="graffiti graffiti-3">玄学的力量</div>
+
+    <div class="container">
+        <header>
+            <h1>🎲 今天怎么选<br>🔮 答案书 + 🍜 午餐吃什么</h1>
+            <p class="subtitle">让宇宙帮你做决定吧！</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="answer">🔮 问答案书</button>
+            <button class="tab-btn" data-tab="lunch">🍜 午餐吃什么</button>
+        </div>
+
+        <div class="card" id="resultCard">
+            <div class="card-icon" id="cardIcon">🔮</div>
+            <div class="card-title" id="cardTitle">准备好了吗？</div>
+            <div class="card-content" id="cardContent">🤫 心中默念问题，然后戳我</div>
+            <p class="tip" id="cardTip">💭 心中默念你的问题...</p>
+        </div>
+
+        <button class="action-btn" id="actionBtn">摇一摇 / 问它</button>
+        <button class="retry-btn hidden" id="retryBtn">我不服，再摇一次 🔄</button>
+        <p class="god-comment hidden" id="godComment"></p>
+        <button class="share-btn hidden" id="shareBtn">📤 分享给饭搭子</button>
+    </div>
+
+    <footer class="disclaimer">
+        ⚠️ 本应用没有任何科学依据，但 <span class="vibe-emoji">✨ vibe ✨</span> 很对
+    </footer>
+
+    <script>
+        const answerBook = [
+            { answer: "你猜？", tip: "🤡 认真你就输了" },
+            { answer: "这事得问ChatGPT", tip: "💨 本答案没有任何依据" },
+            { answer: "蚌埠住了，建议先睡一觉", tip: "💨 本答案没有任何依据" },
+            { answer: "答案是：老板画的大饼", tip: "🤡 认真你就输了" },
+            { answer: "命运的齿轮说：不转", tip: "💨 本答案没有任何依据" },
+            { answer: "别问，问就是 Vibe Coding 决定的", tip: "🤡 认真你就输了" },
+            { answer: "预言：5分钟后你会忘掉这个问题", tip: "💨 本答案没有任何依据" },
+            { answer: "建议重启一下（指人生）", tip: "🤡 认真你就输了" },
+            { answer: "主打就是一个陪伴", tip: "💨 本答案没有任何依据" },
+            { answer: "无效内卷，不如躺平", tip: "🤡 认真你就输了" },
+            { answer: "栓Q了，这题超纲", tip: "💨 本答案没有任何依据" },
+            { answer: "摆又摆不烂，卷又卷不赢", tip: "🤡 认真你就输了" },
+            { answer: "建议转移注意力，比如点个外卖", tip: "💨 本答案没有任何依据" },
+            { answer: "破防了家人们，这波是天意", tip: "🤡 认真你就输了" },
+            { answer: "格局打开，然后关门", tip: "💨 本答案没有任何依据" },
+            { answer: "情绪稳定，先发疯", tip: "🤡 认真你就输了" },
+            { answer: "这波啊，这波是玄学", tip: "💨 本答案没有任何依据" },
+            { answer: "已知：这是个问题 | 求解：问我干嘛", tip: "🤡 认真你就输了" },
+            { answer: "命运的齿轮开始转动...然后卡住了", tip: "💨 本答案没有任何依据" },
+            { answer: "已读不回，是最好的回答", tip: "🤡 认真你就输了" }
+        ];
+
+        const lunchTips = [
+            "🤡 认真你就输了",
+            "💨 本答案没有任何依据"
+        ];
+
+        const lunchOptions = [
+            { food: "🍜 麻辣烫", tip: "🤢 胃说：你确定？" },
+            { food: "🍜 螺蛳粉", tip: "😏 吃完记得 VibeCoding 还债" },
+            { food: "🍔 汉堡炸鸡", tip: "💪 快乐肥宅，从我做起" },
+            { food: "🥗 轻食沙拉", tip: "🥬 吃草星人永不为奴" },
+            { food: "🥟 饺子馄饨", tip: "🧏 碳水加碳水的快乐" },
+            { food: "🍛 咖喱饭", tip: "🍛 浓郁到上头" },
+            { food: "🍜 兰州拉面", tip: "🍜 毛细才是灵魂" },
+            { food: "🍣 日料刺身", tip: "💰 钱包在哭泣" },
+            { food: "🍕 披萨意面", tip: "🍝 碳水炸弹来咯" },
+            { food: "🥘 盖浇饭", tip: "🍚 米饭浇头永远的神" },
+            { food: "🍜 刀削面", tip: "🪓 削出来的快乐" },
+            { food: "🥙 煎饼果子", tip: "🌯 行走的神级街头美食" },
+            { food: "昨天剩的泡面", tip: "🤮 过期食品有奇效" },
+            { food: "老板画的大饼", tip: "🤤 精神食粮管饱" },
+            { food: "西北风套餐", tip: "🌬️ 纯天然无添加" },
+            { food: "吃同事的零食", tip: "😈 职场生存法则" },
+            { food: "再饿一会儿就瘦了", tip: "💪 饿着就瘦了（不是）" },
+            { food: "疯狂星期四但要等四天", tip: "🐔 V我50的诱惑" },
+            { food: "白开水配沉默", tip: "🧘 简约到极致" },
+            { food: "空气（已吃饱）", tip: "💨 意念进食法" },
+            { food: "方便面调料包干吃", tip: "🧂 贫穷的智慧" },
+            { food: "冰箱里的剩菜盲盒", tip: "🎁 今日惊喜：不知道" }
+        ];
+
+        const lunchComments = [
+            "🤢 胃说：你确定？",
+            "😏 吃完记得 VibeCoding 还债",
+            "💪 干饭人干饭魂",
+            "🥄 嚼一下，就一下",
+            "🍽️ 吃吧，反正明天减肥",
+            "😋 美味加分，热量不计",
+            "🤤 口水流出来了",
+            "🧐 建议配个健胃消食片",
+            "🥺 吃完这顿再说",
+            "😎 快乐的代价是..."
+        ];
+
+        const godComments = [
+            "这个答案已被 996 个人点赞",
+            "建议截图发朋友圈，会火",
+            "Vibe 到了，直接执行",
+            "宇宙都在帮你做决定",
+            "这波啊，这波是命运的选择",
+            "转发这个结果，明天有好运",
+            "你的饭搭子也需要这个",
+            "大数据说：就吃这个"
+        ];
+
+        const abstractLunch = ["西北风套餐", "白开水配沉默", "空气（已吃饱）", "老板画的大饼"];
+
+        const emojiReactions = ["😂", "😭", "🤡"];
+
+        let currentTab = 'answer';
+        let question = '';
+        
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const resultCard = document.getElementById('resultCard');
+        const cardIcon = document.getElementById('cardIcon');
+        const cardTitle = document.getElementById('cardTitle');
+        const cardContent = document.getElementById('cardContent');
+        const cardTip = document.getElementById('cardTip');
+        const actionBtn = document.getElementById('actionBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const godComment = document.getElementById('godComment');
+        const shareBtn = document.getElementById('shareBtn');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTab = btn.dataset.tab;
+                
+                if (currentTab === 'answer') {
+                    actionBtn.textContent = '摇一摇 / 问它';
+                    retryBtn.classList.add('hidden');
+                    resetCard('🔮', '准备好了吗？', '🤫 心中默念问题，然后戳我', '💭 心中默念你的问题...');
+                } else {
+                    actionBtn.textContent = '随机一餐';
+                    retryBtn.classList.remove('hidden');
+                    resetCard('🍜', '🍽️ 今日天命午餐', '👇 点击下方按钮，让宇宙帮你选！', '🤤 口水准备好了吗？');
+                }
+            });
+        });
+
+        function resetCard(icon, title, content, tip) {
+            cardIcon.textContent = icon;
+            cardTitle.textContent = title;
+            cardContent.textContent = content;
+            cardContent.classList.remove('lunch');
+            cardTip.textContent = tip;
+            resultCard.classList.remove('shining');
+            resultCard.classList.remove('show-answer');
+            resultCard.classList.remove('show-lunch');
+            cardIcon.classList.remove('result-animate');
+            cardTip.classList.remove('discount');
+            godComment.classList.add('hidden');
+            shareBtn.classList.add('hidden');
+            const emojiEl = document.getElementById('emojiReaction');
+            if (emojiEl) emojiEl.remove();
+        }
+
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function showAnswer() {
+            resultCard.classList.remove('show-answer', 'show-lunch');
+            void resultCard.offsetWidth;
+            
+            if (currentTab === 'answer') {
+                resultCard.classList.add('show-answer');
+            } else {
+                resultCard.classList.add('show-lunch');
+            }
+            
+            actionBtn.classList.add('shaking');
+            
+            cardContent.classList.add('result-animate');
+            cardIcon.classList.add('result-animate');
+            
+            setTimeout(() => {
+                actionBtn.classList.remove('shaking');
+            }, 500);
+
+            if (currentTab === 'answer') {
+                const result = getRandomItem(answerBook);
+                cardTitle.textContent = '✨ 答案书曰 ✨';
+                cardContent.textContent = result.answer;
+                cardTip.textContent = result.tip;
+                cardTip.classList.add('discount');
+                
+                if (Math.random() < 0.2) {
+                    godComment.textContent = '🔥 ' + getRandomItem(godComments);
+                    godComment.classList.remove('hidden');
+                    shareBtn.classList.remove('hidden');
+                } else {
+                    godComment.classList.add('hidden');
+                    shareBtn.classList.add('hidden');
+                }
+            } else {
+                const result = getRandomItem(lunchOptions);
+                cardTitle.textContent = '🍽️ 今日天命午餐';
+                cardContent.textContent = result.food;
+                cardContent.classList.add('lunch');
+                const comment = getRandomItem(lunchComments);
+                cardTip.textContent = comment;
+                cardTip.classList.add('discount');
+                
+                if (abstractLunch.includes(result.food)) {
+                    let emojiIndex = 0;
+                    cardTip.innerHTML += '<br><span class="emoji-reaction" id="emojiReaction">' + emojiReactions[0] + '</span>';
+                    setInterval(() => {
+                        const emojiEl = document.getElementById('emojiReaction');
+                        if (emojiEl) {
+                            emojiEl.textContent = emojiReactions[emojiIndex];
+                            emojiIndex = (emojiIndex + 1) % emojiReactions.length;
+                        }
+                    }, 500);
+                } else {
+                    const emojiEl = document.getElementById('emojiReaction');
+                    if (emojiEl) emojiEl.remove();
+                }
+                
+                if (Math.random() < 0.2) {
+                    godComment.textContent = '🔥 ' + getRandomItem(godComments);
+                    godComment.classList.remove('hidden');
+                    shareBtn.classList.remove('hidden');
+                } else {
+                    godComment.classList.add('hidden');
+                    shareBtn.classList.add('hidden');
+                }
+            }
+
+            resultCard.classList.add('shining');
+        }
+
+        actionBtn.addEventListener('click', showAnswer);
+        retryBtn.addEventListener('click', showAnswer);
+        
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+        
+        shareBtn.addEventListener('click', async () => {
+            const result = currentTab === 'answer' 
+                ? '🔮 答案书说：' + cardContent.textContent 
+                : '🍜 今天吃：' + cardContent.textContent;
+            
+            const shareText = result + '\n\n🔗 专治选择困难';
+            
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: '答案书 + 午餐随机器',
+                        text: shareText
+                    });
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        showToast('👉 右上角转发给那个选择困难的朋友');
+                    }
+                }
+            } else {
+                showToast('👉 右上角转发给那个选择困难的朋友');
+            }
+        });
+
+        let shakeThreshold = 15;
+        let lastX, lastY, lastZ;
+        let lastUpdate = 0;
+
+        if (window.DeviceMotionEvent) {
+            window.addEventListener('devicemotion', function(event) {
+                if (currentTab === 'answer') {
+                    let acceleration = event.accelerationIncludingGravity;
+                    if (!acceleration) return;
+                    
+                    let curTime = new Date().getTime();
+                    if ((curTime - lastUpdate) > 100) {
+                        let diffTime = (curTime - lastUpdate);
+                        lastUpdate = curTime;
+                        
+                        let speed = Math.abs(acceleration.x + acceleration.y + acceleration.z - lastX - lastY - lastZ) / diffTime * 10000;
+                        
+                        if (speed > shakeThreshold) {
+                            showAnswer();
+                        }
+                        
+                        lastX = acceleration.x;
+                        lastY = acceleration.y;
+                        lastZ = acceleration.z;
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('touchmove', function(e) {
+            if (e.target === actionBtn) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
